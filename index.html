@@ -121,13 +121,21 @@ a.dl{display:inline-block;text-decoration:none}
         </div>
       </div>
       <div class="gal" id="gal"></div>
+      <div class="row posRow" style="margin:12px 0 4px;gap:10px;align-items:center;flex-wrap:wrap">
+        <span style="font-weight:600">جای زیرنویس روی فیلم:</span>
+        <div class="tabs" id="posTabs">
+          <button data-p="12">بالا</button>
+          <button data-p="50">وسط</button>
+          <button data-p="82">پایین</button>
+        </div>
+      </div>
+      <label class="f" style="margin-bottom:10px">تنظیم دقیق جا (بالا ↔ پایین)<input id="sPos" type="range" min="8" max="94" step="1"></label>
       <details>
         <summary>تنظیم دستی قالب</summary>
         <div class="grid2" style="margin-top:10px">
           <label class="f">فونت<select id="sFont"></select></label>
           <label class="f">ضخامت<select id="sWeight"><option value="400">معمولی</option><option value="600">نیمه‌پررنگ</option><option value="700">پررنگ</option><option value="800">خیلی پررنگ</option><option value="900">سیاه</option></select></label>
           <label class="f">اندازه<input id="sSize" type="range" min="3" max="12" step="0.25"></label>
-          <label class="f">جای زیرنویس (بالا ↔ پایین)<input id="sPos" type="range" min="8" max="94" step="1"></label>
           <label class="f">رنگ متن<input id="sColor" type="color"></label>
           <label class="f">رنگ دورخط<input id="sStroke" type="color"></label>
           <label class="f">ضخامت دورخط<input id="sStrokeW" type="range" min="0" max="0.3" step="0.01"></label>
@@ -308,7 +316,7 @@ function buildGallery(){
     const b=document.createElement('button');b.className='pc'+(i===S.preset?' on':'');b.type='button';
     const cv=document.createElement('canvas'),sp=document.createElement('span');sp.textContent=p.n;
     b.append(cv,sp);b._p=p;b._cv=cv;
-    b.onclick=()=>{S.preset=i;S.style=Object.assign({},p.s);LS.set('preset',i);saveStyle();syncControls();g.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===b))};
+    b.onclick=()=>{S.preset=i;S.style=Object.assign({},p.s,{pos:S.style.pos});LS.set('preset',i);saveStyle();syncControls();g.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===b))};
     g.append(b);
   });
   drawGallery();
@@ -317,10 +325,13 @@ function drawGallery(){document.querySelectorAll('#gal .pc').forEach(b=>drawCard
 $('galTabs').onclick=e=>{const f=e.target.dataset.f;if(!f)return;S.filter=f;[...$('galTabs').children].forEach(b=>b.classList.toggle('on',b.dataset.f===f));buildGallery()};
 
 /* ---------- manual style controls ---------- */
-const CTL={sFont:'font',sWeight:'weight',sSize:'size',sPos:'pos',sColor:'color',sStroke:'stroke',sStrokeW:'strokeW',sShadow:'shadow',sBg:'bg',sBgColor:'bgColor',sBgAlpha:'bgAlpha',sHl:'hl',sHlColor:'hlColor'};
+const CTL={sFont:'font',sWeight:'weight',sSize:'size',sColor:'color',sStroke:'stroke',sStrokeW:'strokeW',sShadow:'shadow',sBg:'bg',sBgColor:'bgColor',sBgAlpha:'bgAlpha',sHl:'hl',sHlColor:'hlColor'};
 const NUM=new Set(['weight','size','pos','strokeW','shadow','bgAlpha']);
 for(const f in FONTS){const o=document.createElement('option');o.value=f;o.textContent=FONTS[f].n;$('sFont').append(o)}
-function syncControls(){for(const id in CTL)$(id).value=S.style[CTL[id]]}
+function syncPos(){const v=+S.style.pos;$('posTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.p-v)<1))}
+function syncControls(){for(const id in CTL)$(id).value=S.style[CTL[id]];syncPos()}
+$('posTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.style.pos=+b.dataset.p;saveStyle();syncControls()});
+$('sPos').addEventListener('input',()=>{S.style.pos=parseFloat($('sPos').value);saveStyle();syncPos()});
 function saveStyle(){LS.set('style',S.style)}
 for(const id in CTL)$(id).addEventListener('input',()=>{const k=CTL[id];S.style[k]=NUM.has(k)?parseFloat($(id).value):$(id).value;S.preset=-1;LS.set('preset',-1);saveStyle();document.querySelectorAll('#gal .pc').forEach(x=>x.classList.remove('on'))});
 
